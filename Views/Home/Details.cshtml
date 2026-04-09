@@ -1,0 +1,36 @@
+﻿@model InternetShop.ViewModels.ProductDetailsViewModel
+@{
+    ViewData["Title"] = Model.Product?.Name ?? "Товар не найден";
+}
+
+@if (Model.Product == null)
+{
+    <div class="alert alert-danger">
+        <h2>Товар не найден</h2>
+        <a asp-controller="Home" asp-action="Products" class="btn btn-primary">Вернуться к товарам</a>
+    </div>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-6">
+            <div class="bg-light p-5 text-center rounded shadow-sm">
+                <span style="font-size: 8rem;">📦</span>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <h1>@Model.Product.Name</h1>
+            <p class="lead text-muted">Категория: @Model.Product.Category</p>
+            <p>@Model.Product.Description</p>
+            <h2 class="text-primary">@Model.Product.Price.ToString("N0") ₽</h2>
+            <p class="text-muted">На складе: @Model.Product.StockCount шт.</p>
+            <div class="mt-4">
+                <a asp-controller="Home" asp-action="Products" class="btn btn-outline-secondary">← Назад к товарам</a>
+                <button class="btn btn-success ms-2">Добавить в корзину</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Компонент рекомендуемых товаров -->
+    @await Component.InvokeAsync("RecommendedProducts", new { currentProductId = Model.Product.Id, take = 3 })
+}

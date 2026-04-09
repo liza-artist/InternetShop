@@ -1,0 +1,102 @@
+﻿@model InternetShop.ViewModels.ProductsViewModel
+@{
+    ViewData["Title"] = "Товары";
+}
+
+<div class="row">
+    <aside class="col-md-3">
+        @await Component.InvokeAsync("Categories", new { currentCategory = Model.CurrentCategory })
+    </aside>
+
+    <div class="col-md-9">
+        <h1 class="mb-4">Наши товары</h1>
+
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <form asp-controller="Home" asp-action="Products" method="get" class="row g-2">
+                    <div class="col-auto">
+                        <input type="text" name="searchString" value="@Model.SearchString" class="form-control" placeholder="Поиск" />
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-primary">Найти</button>
+                    </div>
+                </form>
+            </div>
+            <div class="col-md-4">
+                <div class="dropdown">
+                    <button class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">Сортировка</button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" asp-route-sortOrder="" asp-route-searchString="@Model.SearchString" asp-route-category="@Model.CurrentCategory">По имени (А-Я)</a></li>
+                        <li><a class="dropdown-item" asp-route-sortOrder="name_desc" asp-route-searchString="@Model.SearchString" asp-route-category="@Model.CurrentCategory">По имени (Я-А)</a></li>
+                        <li><a class="dropdown-item" asp-route-sortOrder="price_asc" asp-route-searchString="@Model.SearchString" asp-route-category="@Model.CurrentCategory">Сначала дешёвые</a></li>
+                        <li><a class="dropdown-item" asp-route-sortOrder="price_desc" asp-route-searchString="@Model.SearchString" asp-route-category="@Model.CurrentCategory">Сначала дорогие</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        @if (!Model.Products.Any())
+        {
+            <div class="alert alert-info">Товары не найдены.</div>
+        }
+        else
+        {
+            <div class="row row-cols-1 row-cols-md-2 g-4">
+                @foreach (var product in Model.Products)
+                {
+                    <div class="col">
+                        <div class="card h-100 shadow-sm">
+                            <div class="text-center p-3 bg-light">
+                                <span style="font-size: 4rem;">📦</span>
+                            </div>
+                            <div class="card-body">
+                                <h5 class="card-title">
+                                    <a asp-controller="Home" asp-action="Details" asp-route-id="@product.Id" class="text-decoration-none text-dark stretched-link">
+                                        @product.Name
+                                    </a>
+                                </h5>
+                                <p class="card-text">@product.Description</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <strong class="text-primary fs-5">@product.Price.ToString("N0") ₽</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Пагинация -->
+            <nav class="mt-4">
+                <ul class="pagination justify-content-center">
+                    @if (Model.HasPreviousPage)
+                    {
+                        <li class="page-item">
+                            <a class="page-link" asp-route-page="@(Model.PageNumber - 1)"
+                               asp-route-searchString="@Model.SearchString"
+                               asp-route-category="@Model.CurrentCategory"
+                               asp-route-sortOrder="@Model.SortOrder">Назад</a>
+                        </li>
+                    }
+                    @for (int i = 1; i <= Model.TotalPages; i++)
+                    {
+                        <li class="page-item @(i == Model.PageNumber ? "active" : "")">
+                            <a class="page-link" asp-route-page="@i"
+                               asp-route-searchString="@Model.SearchString"
+                               asp-route-category="@Model.CurrentCategory"
+                               asp-route-sortOrder="@Model.SortOrder">@i</a>
+                        </li>
+                    }
+                    @if (Model.HasNextPage)
+                    {
+                        <li class="page-item">
+                            <a class="page-link" asp-route-page="@(Model.PageNumber + 1)"
+                               asp-route-searchString="@Model.SearchString"
+                               asp-route-category="@Model.CurrentCategory"
+                               asp-route-sortOrder="@Model.SortOrder">Вперёд</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    </div>
+</div>

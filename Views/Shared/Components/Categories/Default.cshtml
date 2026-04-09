@@ -1,0 +1,30 @@
+﻿@model List<string>
+
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">Категории</h5>
+    </div>
+    <div class="card-body p-0">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+                <a asp-controller="Home" asp-action="Products"
+                   asp-route-category=""
+                   class="text-decoration-none @(string.IsNullOrEmpty(ViewBag.CurrentCategory) ? "fw-bold text-primary" : "")">
+                    Все товары
+                </a>
+            </li>
+            @foreach (var cat in Model)
+            {
+                <li class="list-group-item">
+                    <a asp-controller="Home" asp-action="Products"
+                       asp-route-category="@cat"
+                       asp-route-searchString="@Context.Request.Query["searchString"]"
+                       asp-route-sortOrder="@Context.Request.Query["sortOrder"]"
+                       class="text-decoration-none @(cat == ViewBag.CurrentCategory ? "fw-bold text-primary" : "")">
+                        @cat
+                    </a>
+                </li>
+            }
+        </ul>
+    </div>
+</div>

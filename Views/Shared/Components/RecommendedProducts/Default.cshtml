@@ -1,0 +1,17 @@
+﻿@model List<InternetShop.Models.Product>
+
+@if (Model.Any())
+{
+    <div class="row mt-5">
+        <div class="col-12">
+            <h3>С этим товаром также покупают</h3>
+            <hr />
+        </div>
+        @foreach (var product in Model)
+        {
+            <div class="col-md-4 mb-3">
+                <product-card product="product" mode="compact"></product-card>
+            </div>
+        }
+    </div>
+}
